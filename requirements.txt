@@ -1,0 +1,7 @@
+# Минимальный набор: pySigma + sigma-cli + один бэкенд (Splunk). Версии закреплены,
+# чтобы сгенерированные запросы в conversions/ были воспроизводимыми.
+pySigma==2.3.0
+sigma-cli==4.1.1
+pysigma-backend-splunk==3.0.1
+PyYAML==6.0.4
+pytest==9.2.0

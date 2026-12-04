@@ -1,0 +1,101 @@
+{
+  "synthetic": true,
+  "note": "СИНТЕТИЧЕСКИЕ события: составлены вручную по документированной структуре полей Windows Security (Microsoft Learn, 'Audit ...' / Event ID), а не сняты с реального стенда. Они проверяют логику правила, а не реальное поведение журнала. Реальный EVTX с ad-pentest-lab см. README.",
+  "rule": "rules/acl_group_ntsecuritydescriptor_change.yml",
+  "positive": [
+    {
+      "name": "Добавлен ACE на группу Helpdesk (GenericAll для alice)",
+      "event": {
+        "EventID": 5136,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "SubjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-500",
+        "SubjectUserName": "Administrator",
+        "SubjectDomainName": "LAB",
+        "SubjectLogonId": "0x3e7a1",
+        "DSName": "lab.local",
+        "DSType": "%%14676",
+        "ObjectDN": "CN=Helpdesk,CN=Users,DC=lab,DC=local",
+        "ObjectGUID": "{11111111-2222-3333-4444-555555555555}",
+        "ObjectClass": "group",
+        "AttributeLDAPDisplayName": "nTSecurityDescriptor",
+        "AttributeSyntaxOID": "2.5.5.15",
+        "AttributeValue": "O:DAG:DAD:AI(A;;GA;;;S-1-5-21-1111111111-2222222222-3333333333-1104)",
+        "OperationType": "%%14674",
+        "OpCorrelationID": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}",
+        "AppCorrelationID": "-"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "name": "Изменён другой атрибут группы (description)",
+      "event": {
+        "EventID": 5136,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "SubjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-500",
+        "SubjectUserName": "Administrator",
+        "SubjectDomainName": "LAB",
+        "SubjectLogonId": "0x3e7a1",
+        "DSName": "lab.local",
+        "DSType": "%%14676",
+        "ObjectDN": "CN=Helpdesk,CN=Users,DC=lab,DC=local",
+        "ObjectGUID": "{11111111-2222-3333-4444-555555555555}",
+        "ObjectClass": "group",
+        "AttributeLDAPDisplayName": "description",
+        "AttributeSyntaxOID": "2.5.5.15",
+        "AttributeValue": "Help desk",
+        "OperationType": "%%14674",
+        "OpCorrelationID": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}",
+        "AppCorrelationID": "-"
+      }
+    },
+    {
+      "name": "nTSecurityDescriptor у пользователя, не у группы",
+      "event": {
+        "EventID": 5136,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "SubjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-500",
+        "SubjectUserName": "Administrator",
+        "SubjectDomainName": "LAB",
+        "SubjectLogonId": "0x3e7a1",
+        "DSName": "lab.local",
+        "DSType": "%%14676",
+        "ObjectDN": "CN=bob,CN=Users,DC=lab,DC=local",
+        "ObjectGUID": "{11111111-2222-3333-4444-555555555555}",
+        "ObjectClass": "user",
+        "AttributeLDAPDisplayName": "nTSecurityDescriptor",
+        "AttributeSyntaxOID": "2.5.5.15",
+        "AttributeValue": "O:DAG:DAD:AI(A;;GA;;;S-1-5-21-1111111111-2222222222-3333333333-1104)",
+        "OperationType": "%%14674",
+        "OpCorrelationID": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}",
+        "AppCorrelationID": "-"
+      }
+    },
+    {
+      "name": "Изменение атрибута member (ограничение: правило его не ловит)",
+      "event": {
+        "EventID": 5136,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "SubjectUserSid": "S-1-5-21-1111111111-2222222222-3333333333-500",
+        "SubjectUserName": "Administrator",
+        "SubjectDomainName": "LAB",
+        "SubjectLogonId": "0x3e7a1",
+        "DSName": "lab.local",
+        "DSType": "%%14676",
+        "ObjectDN": "CN=Helpdesk,CN=Users,DC=lab,DC=local",
+        "ObjectGUID": "{11111111-2222-3333-4444-555555555555}",
+        "ObjectClass": "group",
+        "AttributeLDAPDisplayName": "member",
+        "AttributeSyntaxOID": "2.5.5.15",
+        "AttributeValue": "O:DAG:DAD:AI(A;;GA;;;S-1-5-21-1111111111-2222222222-3333333333-1104)",
+        "OperationType": "%%14674",
+        "OpCorrelationID": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}",
+        "AppCorrelationID": "-"
+      }
+    }
+  ]
+}

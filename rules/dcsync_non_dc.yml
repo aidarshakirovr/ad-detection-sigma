@@ -1,0 +1,39 @@
+title: DCSync - directory replication rights used by a non-DC account
+id: 3b2182e6-5657-4cfa-bbda-8d8141f245c9
+status: experimental
+description: |
+  Событие 4662 с GUID прав репликации (DS-Replication-Get-Changes,
+  DS-Replication-Get-Changes-All, DS-Replication-Get-Changes-In-Filtered-Set)
+  от субъекта, чьё имя не заканчивается на '$' (не учётка компьютера/DC).
+  В ad-pentest-lab группа Helpdesk имеет права репликации, поэтому после
+  добавления alice в Helpdesk DCSync выполним.
+  Ограничения: событие 4662 появляется только при настроенном SACL на корне
+  домена (см. README, раздел про аудит). Фильтр '$' не ловит DCSync с
+  скомпрометированной машинной учётки или от имени DC, а легитимные синхронизаторы
+  (Azure AD Connect, MSOL_*) нужно добавлять в исключения.
+references:
+  - https://github.com/aidarshakirovr/ad-pentest-lab/blob/main/attacks/05-dcsync.md
+  - https://attack.mitre.org/techniques/T1003/006/
+author: Aidar Shakirov
+date: 2026-12-04
+tags:
+  - attack.credential-access
+  - attack.t1003.006
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    Properties|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+      - '89e95b76-444d-4c62-991a-0facbeda640c'
+  filter_machine_account:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter_machine_account
+falsepositives:
+  - Azure AD Connect и другие легитимные синхронизаторы каталога (учётки MSOL_*, AAD_*) с правами репликации
+  - Системы бэкапа и миграции AD, которым намеренно выданы права репликации
+  - Легитимные администраторские проверки репликации
+level: critical

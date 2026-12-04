@@ -1,0 +1,1 @@
+source="WinEventLog:Security" EventCode=4624 LogonType=3 AuthenticationPackageName="NTLM" ((WorkstationName="DC01" NOT IpAddress="*192.168.56.10") OR (WorkstationName="WS01" NOT IpAddress="*192.168.56.20"))

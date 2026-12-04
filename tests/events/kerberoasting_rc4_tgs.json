@@ -1,0 +1,104 @@
+{
+  "synthetic": true,
+  "note": "СИНТЕТИЧЕСКИЕ события: составлены вручную по документированной структуре полей Windows Security (Microsoft Learn, 'Audit ...' / Event ID), а не сняты с реального стенда. Они проверяют логику правила, а не реальное поведение журнала. Реальный EVTX с ad-pentest-lab см. README.",
+  "rule": "rules/kerberoasting_rc4_tgs.yml",
+  "positive": [
+    {
+      "name": "RC4 TGS к svc_sql (SPN MSSQLSvc/dc01.lab.local:1433)",
+      "event": {
+        "EventID": 4769,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "TargetUserName": "alice@LAB.LOCAL",
+        "TargetDomainName": "LAB.LOCAL",
+        "ServiceName": "svc_sql",
+        "ServiceSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+        "TicketOptions": "0x40810000",
+        "TicketEncryptionType": "0x17",
+        "IpAddress": "::ffff:192.168.56.50",
+        "IpPort": "49812",
+        "Status": "0x0",
+        "LogonGuid": "{00000000-0000-0000-0000-000000000000}",
+        "TransmittedServices": "-"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "name": "AES256 TGS к svc_sql (0x12): ограничение правила, Kerberoasting с AES не ловится",
+      "event": {
+        "EventID": 4769,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "TargetUserName": "alice@LAB.LOCAL",
+        "TargetDomainName": "LAB.LOCAL",
+        "ServiceName": "svc_sql",
+        "ServiceSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+        "TicketOptions": "0x40810000",
+        "TicketEncryptionType": "0x12",
+        "IpAddress": "::ffff:192.168.56.50",
+        "IpPort": "49812",
+        "Status": "0x0",
+        "LogonGuid": "{00000000-0000-0000-0000-000000000000}",
+        "TransmittedServices": "-"
+      }
+    },
+    {
+      "name": "RC4 TGS к компьютерной учётке (WS01$)",
+      "event": {
+        "EventID": 4769,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "TargetUserName": "alice@LAB.LOCAL",
+        "TargetDomainName": "LAB.LOCAL",
+        "ServiceName": "WS01$",
+        "ServiceSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+        "TicketOptions": "0x40810000",
+        "TicketEncryptionType": "0x17",
+        "IpAddress": "::ffff:192.168.56.50",
+        "IpPort": "49812",
+        "Status": "0x0",
+        "LogonGuid": "{00000000-0000-0000-0000-000000000000}",
+        "TransmittedServices": "-"
+      }
+    },
+    {
+      "name": "Билет к krbtgt (обычный TGT-refresh)",
+      "event": {
+        "EventID": 4769,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "TargetUserName": "alice@LAB.LOCAL",
+        "TargetDomainName": "LAB.LOCAL",
+        "ServiceName": "krbtgt",
+        "ServiceSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+        "TicketOptions": "0x40810000",
+        "TicketEncryptionType": "0x17",
+        "IpAddress": "::ffff:192.168.56.50",
+        "IpPort": "49812",
+        "Status": "0x0",
+        "LogonGuid": "{00000000-0000-0000-0000-000000000000}",
+        "TransmittedServices": "-"
+      }
+    },
+    {
+      "name": "RC4 TGS, но Status != 0x0 (ошибка)",
+      "event": {
+        "EventID": 4769,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "TargetUserName": "alice@LAB.LOCAL",
+        "TargetDomainName": "LAB.LOCAL",
+        "ServiceName": "svc_sql",
+        "ServiceSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+        "TicketOptions": "0x40810000",
+        "TicketEncryptionType": "0x17",
+        "IpAddress": "::ffff:192.168.56.50",
+        "IpPort": "49812",
+        "Status": "0x1b",
+        "LogonGuid": "{00000000-0000-0000-0000-000000000000}",
+        "TransmittedServices": "-"
+      }
+    }
+  ]
+}

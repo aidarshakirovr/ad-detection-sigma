@@ -1,0 +1,34 @@
+title: AS-REP Roasting - TGT issued without Kerberos pre-authentication
+id: 7943b66c-974d-4049-8ca6-9a667d935693
+status: experimental
+description: |
+  Событие 4768 (запрос TGT) с PreAuthType = 0: билет выдан без предварительной
+  аутентификации. Это признак учётки с флагом DONT_REQ_PREAUTH и именно тот запрос,
+  который делает GetNPUsers.py / Rubeus asreproast. В ad-pentest-lab такой учёткой
+  является svc_backup.
+  Ограничения: правило срабатывает на любой запрос TGT такой учётки, в том числе
+  легитимный; оно не отличает атакующего от самой учётки. Сам флаг лучше
+  устранять (defense/), а правило оставлять как страховку.
+references:
+  - https://github.com/aidarshakirovr/ad-pentest-lab/blob/main/attacks/02-asrep-roasting.md
+  - https://attack.mitre.org/techniques/T1558/004/
+author: Aidar Shakirov
+date: 2026-12-04
+tags:
+  - attack.credential-access
+  - attack.t1558.004
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4768
+    PreAuthType: 0
+    Status: '0x0'
+  filter_machine:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine
+falsepositives:
+  - Легитимные сервисы или устаревшие клиенты, для которых намеренно отключена pre-auth
+  - Сама учётка svc_backup, если её штатно используют (в лаборатории это ожидаемо)
+level: high

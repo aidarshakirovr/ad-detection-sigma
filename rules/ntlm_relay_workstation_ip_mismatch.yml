@@ -1,0 +1,44 @@
+title: NTLM relay - network logon where WorkstationName does not match the known IP (lab mapping)
+id: 078793b9-f792-40db-9389-c711aee285b9
+status: experimental
+description: |
+  Событие 4624 (LogonType 3, пакет NTLM), где имя рабочей станции из NTLM-сообщения
+  не совпадает с IP, с которого пришло соединение. При relay имя берётся из
+  сообщения жертвы, а IP принадлежит ретранслятору. Sigma не умеет сравнивать два
+  поля, поэтому соответствие имён и адресов зашито явно для лаборатории lab.local:
+  DC01 = 192.168.56.10, WS01 = 192.168.56.20.
+  Ограничения: правило работает только при статичной таблице соответствий и
+  пропускает relay с самого хоста, под своим именем/адресом. IPv6, NAT и
+  мульти-IP хосты дают ложные срабатывания. Для реальной среды это шаблон:
+  заменить таблицу на выгрузку из CMDB/DHCP.
+references:
+  - https://github.com/aidarshakirovr/ad-pentest-lab/blob/main/attacks/04-ntlm-relay.md
+  - https://attack.mitre.org/techniques/T1557/001/
+author: Aidar Shakirov
+date: 2026-12-04
+tags:
+  - attack.credential-access
+  - attack.lateral-movement
+  - attack.t1557.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_base:
+    EventID: 4624
+    LogonType: 3
+    AuthenticationPackageName: 'NTLM'
+  selection_dc01:
+    WorkstationName: 'DC01'
+  selection_ws01:
+    WorkstationName: 'WS01'
+  known_dc01_ip:
+    IpAddress|endswith: '192.168.56.10'
+  known_ws01_ip:
+    IpAddress|endswith: '192.168.56.20'
+  condition: selection_base and ((selection_dc01 and not known_dc01_ip) or (selection_ws01 and not known_ws01_ip))
+falsepositives:
+  - Хосты с несколькими интерфейсами или IPv6-адресами (IpAddress не совпадёт с таблицей)
+  - Переименование или смена адреса DC01/WS01 без обновления правила
+  - NAT, VPN и прокси между клиентом и сервером
+level: high

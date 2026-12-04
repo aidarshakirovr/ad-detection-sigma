@@ -1,0 +1,33 @@
+title: NTLM relay - NTLM network logon from the lab attacker host (Kali)
+id: 5e1d4a3c-6b0b-4f61-9a3e-2c7f0c3d8b11
+status: experimental
+description: |
+  Событие 4624 с LogonType 3 и пакетом NTLM, источник которого - адрес Kali
+  192.168.56.50 из ad-pentest-lab. Лабораторное правило "известный атакующий":
+  полезно, чтобы убедиться, что след relay (Responder + ntlmrelayx на WS01 с
+  отключённой SMB signing) вообще попадает в журнал.
+  Ограничения: привязано к IP атакующего, в реальной среде атакующий неизвестен;
+  правило не заменяет проверку несоответствия имени и IP (см. соседнее правило).
+references:
+  - https://github.com/aidarshakirovr/ad-pentest-lab/blob/main/attacks/04-ntlm-relay.md
+  - https://attack.mitre.org/techniques/T1557/001/
+author: Aidar Shakirov
+date: 2026-12-04
+tags:
+  - attack.credential-access
+  - attack.lateral-movement
+  - attack.t1557.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+    LogonType: 3
+    AuthenticationPackageName: 'NTLM'
+    IpAddress|endswith: '192.168.56.50'
+  condition: selection
+falsepositives:
+  - Легитимные подключения с Kali в лаборатории при учебных проверках (в лаборатории это ожидаемо, поэтому правило для проверки пайплайна, а не для боевого мониторинга)
+  - В другой среде адрес 192.168.56.50 может принадлежать другому хосту
+level: medium

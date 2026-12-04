@@ -1,0 +1,104 @@
+{
+  "synthetic": true,
+  "note": "СИНТЕТИЧЕСКИЕ события: составлены вручную по документированной структуре полей Windows Security (Microsoft Learn, 'Audit ...' / Event ID), а не сняты с реального стенда. Они проверяют логику правила, а не реальное поведение журнала. Реальный EVTX с ad-pentest-lab см. README.",
+  "rule": "rules/asrep_roasting_no_preauth.yml",
+  "positive": [
+    {
+      "name": "TGT для svc_backup без pre-auth (AS-REP roasting из Kali)",
+      "event": {
+        "EventID": 4768,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "TargetUserName": "svc_backup",
+        "TargetDomainName": "LAB.LOCAL",
+        "TargetSid": "S-1-5-21-1111111111-2222222222-3333333333-1106",
+        "ServiceName": "krbtgt",
+        "ServiceSid": "S-1-5-21-1111111111-2222222222-3333333333-502",
+        "TicketOptions": "0x40810010",
+        "Status": "0x0",
+        "TicketEncryptionType": "0x17",
+        "PreAuthType": "0",
+        "IpAddress": "::ffff:192.168.56.50",
+        "IpPort": "49920"
+      }
+    },
+    {
+      "name": "PreAuthType как число",
+      "event": {
+        "EventID": 4768,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "TargetUserName": "svc_backup",
+        "TargetDomainName": "LAB.LOCAL",
+        "TargetSid": "S-1-5-21-1111111111-2222222222-3333333333-1106",
+        "ServiceName": "krbtgt",
+        "ServiceSid": "S-1-5-21-1111111111-2222222222-3333333333-502",
+        "TicketOptions": "0x40810010",
+        "Status": "0x0",
+        "TicketEncryptionType": "0x17",
+        "PreAuthType": 0,
+        "IpAddress": "::ffff:192.168.56.50",
+        "IpPort": "49920"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "name": "Обычный вход alice с pre-auth (PreAuthType 2, PA-ENC-TIMESTAMP)",
+      "event": {
+        "EventID": 4768,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "TargetUserName": "alice",
+        "TargetDomainName": "LAB.LOCAL",
+        "TargetSid": "S-1-5-21-1111111111-2222222222-3333333333-1106",
+        "ServiceName": "krbtgt",
+        "ServiceSid": "S-1-5-21-1111111111-2222222222-3333333333-502",
+        "TicketOptions": "0x40810010",
+        "Status": "0x0",
+        "TicketEncryptionType": "0x17",
+        "PreAuthType": "2",
+        "IpAddress": "::ffff:192.168.56.50",
+        "IpPort": "49920"
+      }
+    },
+    {
+      "name": "Компьютерная учётка WS01$ с PreAuthType 0",
+      "event": {
+        "EventID": 4768,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "TargetUserName": "WS01$",
+        "TargetDomainName": "LAB.LOCAL",
+        "TargetSid": "S-1-5-21-1111111111-2222222222-3333333333-1106",
+        "ServiceName": "krbtgt",
+        "ServiceSid": "S-1-5-21-1111111111-2222222222-3333333333-502",
+        "TicketOptions": "0x40810010",
+        "Status": "0x0",
+        "TicketEncryptionType": "0x17",
+        "PreAuthType": "0",
+        "IpAddress": "::ffff:192.168.56.50",
+        "IpPort": "49920"
+      }
+    },
+    {
+      "name": "PreAuthType 0, но Status != 0x0",
+      "event": {
+        "EventID": 4768,
+        "Channel": "Security",
+        "Computer": "DC01.lab.local",
+        "TargetUserName": "svc_backup",
+        "TargetDomainName": "LAB.LOCAL",
+        "TargetSid": "S-1-5-21-1111111111-2222222222-3333333333-1106",
+        "ServiceName": "krbtgt",
+        "ServiceSid": "S-1-5-21-1111111111-2222222222-3333333333-502",
+        "TicketOptions": "0x40810010",
+        "Status": "0x6",
+        "TicketEncryptionType": "0x17",
+        "PreAuthType": "0",
+        "IpAddress": "::ffff:192.168.56.50",
+        "IpPort": "49920"
+      }
+    }
+  ]
+}

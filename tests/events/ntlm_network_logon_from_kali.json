@@ -1,0 +1,109 @@
+{
+  "synthetic": true,
+  "note": "СИНТЕТИЧЕСКИЕ события: составлены вручную по документированной структуре полей Windows Security (Microsoft Learn, 'Audit ...' / Event ID), а не сняты с реального стенда. Они проверяют логику правила, а не реальное поведение журнала. Реальный EVTX с ad-pentest-lab см. README.",
+  "rule": "rules/ntlm_network_logon_from_kali.yml",
+  "positive": [
+    {
+      "name": "NTLM network logon с 192.168.56.50",
+      "event": {
+        "EventID": 4624,
+        "Channel": "Security",
+        "Computer": "WS01.lab.local",
+        "SubjectUserSid": "S-1-0-0",
+        "SubjectUserName": "-",
+        "SubjectDomainName": "-",
+        "SubjectLogonId": "0x0",
+        "TargetUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+        "TargetUserName": "alice",
+        "TargetDomainName": "LAB",
+        "TargetLogonId": "0x5a6b7c",
+        "LogonType": "3",
+        "LogonProcessName": "NtLmSsp",
+        "AuthenticationPackageName": "NTLM",
+        "WorkstationName": "DC01",
+        "LmPackageName": "NTLM V2",
+        "KeyLength": "128",
+        "IpAddress": "192.168.56.50",
+        "IpPort": "40222",
+        "ImpersonationLevel": "%%1833"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "name": "NTLM network logon с WS01 (.20)",
+      "event": {
+        "EventID": 4624,
+        "Channel": "Security",
+        "Computer": "WS01.lab.local",
+        "SubjectUserSid": "S-1-0-0",
+        "SubjectUserName": "-",
+        "SubjectDomainName": "-",
+        "SubjectLogonId": "0x0",
+        "TargetUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+        "TargetUserName": "alice",
+        "TargetDomainName": "LAB",
+        "TargetLogonId": "0x5a6b7c",
+        "LogonType": "3",
+        "LogonProcessName": "NtLmSsp",
+        "AuthenticationPackageName": "NTLM",
+        "WorkstationName": "DC01",
+        "LmPackageName": "NTLM V2",
+        "KeyLength": "128",
+        "IpAddress": "192.168.56.20",
+        "IpPort": "40222",
+        "ImpersonationLevel": "%%1833"
+      }
+    },
+    {
+      "name": "Kerberos network logon с Kali",
+      "event": {
+        "EventID": 4624,
+        "Channel": "Security",
+        "Computer": "WS01.lab.local",
+        "SubjectUserSid": "S-1-0-0",
+        "SubjectUserName": "-",
+        "SubjectDomainName": "-",
+        "SubjectLogonId": "0x0",
+        "TargetUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+        "TargetUserName": "alice",
+        "TargetDomainName": "LAB",
+        "TargetLogonId": "0x5a6b7c",
+        "LogonType": "3",
+        "LogonProcessName": "NtLmSsp",
+        "AuthenticationPackageName": "Kerberos",
+        "WorkstationName": "DC01",
+        "LmPackageName": "NTLM V2",
+        "KeyLength": "128",
+        "IpAddress": "192.168.56.50",
+        "IpPort": "40222",
+        "ImpersonationLevel": "%%1833"
+      }
+    },
+    {
+      "name": "NTLM с адреса 192.168.56.150 (граница endswith: не должен совпасть с .50)",
+      "event": {
+        "EventID": 4624,
+        "Channel": "Security",
+        "Computer": "WS01.lab.local",
+        "SubjectUserSid": "S-1-0-0",
+        "SubjectUserName": "-",
+        "SubjectDomainName": "-",
+        "SubjectLogonId": "0x0",
+        "TargetUserSid": "S-1-5-21-1111111111-2222222222-3333333333-1104",
+        "TargetUserName": "alice",
+        "TargetDomainName": "LAB",
+        "TargetLogonId": "0x5a6b7c",
+        "LogonType": "3",
+        "LogonProcessName": "NtLmSsp",
+        "AuthenticationPackageName": "NTLM",
+        "WorkstationName": "DC01",
+        "LmPackageName": "NTLM V2",
+        "KeyLength": "128",
+        "IpAddress": "192.168.56.150",
+        "IpPort": "40222",
+        "ImpersonationLevel": "%%1833"
+      }
+    }
+  ]
+}

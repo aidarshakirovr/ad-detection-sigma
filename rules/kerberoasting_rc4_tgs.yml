@@ -1,0 +1,36 @@
+title: Kerberoasting - TGS request with RC4 encryption for a user service account
+id: fd7c2029-99fa-4621-8604-376a31e05459
+status: experimental
+description: |
+  Событие 4769 (запрос Kerberos service ticket) с типом шифрования RC4-HMAC (0x17)
+  к сервису, чьё имя не заканчивается на '$' (то есть к учётной записи пользователя
+  с SPN, а не к компьютеру). В лаборатории ad-pentest-lab это запрос билета на
+  MSSQLSvc/dc01.lab.local:1433 (учётка svc_sql).
+  Ограничения: правило одиночное (не считает массовость запросов) и не видит
+  Kerberoasting с AES (0x11/0x12), если атакующий запросил AES-билеты.
+references:
+  - https://github.com/aidarshakirovr/ad-pentest-lab/blob/main/attacks/01-kerberoasting.md
+  - https://attack.mitre.org/techniques/T1558/003/
+author: Aidar Shakirov
+date: 2026-12-04
+tags:
+  - attack.credential-access
+  - attack.t1558.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    Status: '0x0'
+  filter_machine_service:
+    ServiceName|endswith: '$'
+  filter_krbtgt:
+    ServiceName: 'krbtgt'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Старые приложения и сервисы, которые не поддерживают AES и штатно используют RC4 (в современном домене таких мало, но они бывают)
+  - Учётные записи с флагом "Use only Kerberos DES/RC4" или доверительные отношения со старыми доменами
+  - Легитимный аудит безопасности (например, Invoke-Kerberoast или GetUserSPNs в рамках пентеста)
+level: medium
