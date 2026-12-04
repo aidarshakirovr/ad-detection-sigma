@@ -15,7 +15,7 @@
 ## Структура
 
 ```
-rules/         Sigma-правила (8 шт.)
+rules/         Sigma-правила (9 шт.)
 tests/         pytest + синтетические события (tests/events/*.json)
 conversions/   сгенерированные запросы Splunk SPL (conversions/splunk/*.spl)
 scripts/       convert.sh (генерация запросов), gen_synthetic_events.py (генератор событий)
@@ -35,6 +35,7 @@ scripts/       convert.sh (генерация запросов), gen_synthetic_e
 | [DCSync](https://github.com/aidarshakirovr/ad-pentest-lab/blob/main/attacks/05-dcsync.md) | у `Helpdesk` есть права репликации, `alice` после ACL abuse делает DCSync | `dcsync_non_dc.yml` | 4662, GUID `1131f6aa…`, `1131f6ad…`, `89e95b76…`, субъект не `$` |
 | [NTLM relay](https://github.com/aidarshakirovr/ad-pentest-lab/blob/main/attacks/04-ntlm-relay.md) | Responder + ntlmrelayx на WS01 (SMB signing отключён) | `ntlm_relay_workstation_ip_mismatch.yml` | 4624, LogonType 3, NTLM, имя хоста не совпадает с IP |
 | | то же, «известный атакующий» | `ntlm_network_logon_from_kali.yml` | 4624, LogonType 3, NTLM, источник `192.168.56.50` |
+| Привилегированные группы (не отдельная атака стенда) | добавление участника в Domain Admins, Enterprise Admins или Administrators | `privileged_group_member_added.yml` | 4728, 4732, 4756 |
 
 Цепочка стенда: `alice` →(GenericAll)→ `Helpdesk` →(права репликации)→ DCSync. Правила `acl_helpdesk_member_added` (4728) и `dcsync_non_dc` (4662) ловят два последних звена.
 

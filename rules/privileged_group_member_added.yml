@@ -1,0 +1,41 @@
+title: Privileged group membership change - Domain Admins, Enterprise Admins or Administrators
+id: 68c6303d-9292-409a-bcf7-0461da0b8b2b
+status: experimental
+description: |
+  События 4728 (глобальная группа), 4732 (локальная) и 4756 (универсальная)
+  при добавлении участника в Domain Admins, Enterprise Admins или Administrators.
+  Это типичный след закрепления и повышения привилегий (T1098), в том числе после
+  ACL abuse или компрометации учётки с правом на запись member. Правило общее,
+  не привязано к конкретной атаке ad-pentest-lab (там используется Helpdesk).
+  Ограничения: не отличает законного администратора от атакующего; имя
+  Administrators на рядовых серверах даёт больше ложных срабатываний, чем на DC;
+  переименование групп в среде скроет событие, если не смотреть SID (RID 512/519/544).
+references:
+  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4728
+  - https://attack.mitre.org/techniques/T1098/
+author: Aidar Shakirov
+date: 2026-12-05
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098
+  - attack.t1078.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID:
+      - 4728
+      - 4732
+      - 4756
+    TargetUserName:
+      - 'Domain Admins'
+      - 'Enterprise Admins'
+      - 'Administrators'
+  condition: selection
+falsepositives:
+  - Штатное добавление администраторов домена при найме и ротации
+  - Скрипты и PAM/IAM, которые управляют членством привилегированных групп
+  - Событие 4732 для локальной группы Administrators на рабочих станциях и серверах
+level: high
