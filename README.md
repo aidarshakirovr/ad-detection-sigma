@@ -1,8 +1,6 @@
 # AD Detection (Sigma) — detection-as-code для ad-pentest-lab
 
-[![CI](https://github.com/aidarshakirovr/ad-detection-sigma/actions/workflows/ci.yml/badge.svg)](https://github.com/aidarshakirovr/ad-detection-sigma/actions/workflows/ci.yml)
-
-Набор Sigma-правил для обнаружения атак на Active Directory из учебного стенда [ad-pentest-lab](https://github.com/aidarshakirovr/ad-pentest-lab): Kerberoasting, AS-REP Roasting, DCSync, ACL abuse и NTLM relay. Правила лежат в репозитории как код: у них есть тесты, проверка спецификации в CI и сгенерированные запросы для Splunk.
+Набор Sigma-правил для обнаружения атак на Active Directory из учебного стенда [ad-pentest-lab](https://github.com/aidarshakirovr/ad-pentest-lab): Kerberoasting, AS-REP Roasting, DCSync, ACL abuse и NTLM relay. Правила лежат в репозитории как код: у них есть тесты и сгенерированные запросы для Splunk.
 
 > ⚠️ **Честно о статусе.** Правила написаны по документированным Event ID и полям Windows Security и проверены на **синтетических** событиях (`tests/events/`), а не на реальных журналах стенда: DC01 с доменом `lab.local` работает, но WS01 пока не введена в домен, поэтому след NTLM relay на ней не воспроизведён, и реальный EVTX с атак пока не снят (см. раздел [«Как собрать реальные EVTX»](#как-собрать-реальные-evtx-с-лаборатории)). Синтетические события проверяют логику правил, но не гарантируют, что реальный журнал выглядит точно так же. Статус всех правил: `experimental`.
 
@@ -19,7 +17,6 @@ rules/         Sigma-правила (8 шт.)
 tests/         pytest + синтетические события (tests/events/*.json)
 conversions/   сгенерированные запросы Splunk SPL (conversions/splunk/*.spl)
 scripts/       convert.sh (генерация запросов), gen_synthetic_events.py (генератор событий)
-.github/       CI: sigma check + pytest
 ```
 
 ## Как правила соответствуют атакам ad-pentest-lab
